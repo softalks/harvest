@@ -1,6 +1,6 @@
 # harvest
 
-A Claude Code plugin with one skill, `/harvest:harvest`. It moves everything
+A Claude Code plugin with one skill, `/harvest:wiki`. It moves everything
 worth keeping from a session into an [llm-wiki](https://github.com/nvk/llm-wiki)
 knowledge base, each thing in its proper place, so the session can be
 discarded without losing knowledge.
@@ -46,7 +46,7 @@ it travels with the wiki. `--level N` overrides it for one run.
 From level 7 up nobody approves anything, so harvest writes a **decision
 report** to `output/report-harvest-<slug>-<date>.md`: every candidate with its
 verdict and reason, and the full text of every doubtful item, which is parked
-there instead of being stored in an immutable note. `/harvest:harvest --review`
+there instead of being stored in an immutable note. `/harvest:wiki --review`
 goes through pending reports later, in any session: promote, discard, rescue,
 integrate, run the lean check, and close the report.
 
@@ -76,17 +76,17 @@ only, proposes everything else, and never reports `safe`.
 ## Use
 
 ```text
-/harvest:harvest                      at the level in force (5: plan, one approval)
-/harvest:harvest --level 9 --persist  leave now: no questions, decision report, commit and push
-/harvest:harvest --review             check later what a fast harvest decided alone
-/harvest:harvest level                show the level in force
-/harvest:harvest level 7              store a new level
-/harvest:harvest --level 0            item by item, everything checked
-/harvest:harvest --dry-run            plan only, nothing written
-/harvest:harvest --no-compile         capture now, compile later
-/harvest:harvest --session <id|path>  harvest a past session
-/harvest:harvest --local              only this repository's wiki
-/harvest:harvest --rules              also propose CLAUDE.md / AGENTS.md rules
+/harvest:wiki                      at the level in force (5: plan, one approval)
+/harvest:wiki --level 9 --persist  leave now: no questions, decision report, commit and push
+/harvest:wiki --review             check later what a fast harvest decided alone
+/harvest:wiki level                show the level in force
+/harvest:wiki level 7              store a new level
+/harvest:wiki --level 0            item by item, everything checked
+/harvest:wiki --dry-run            plan only, nothing written
+/harvest:wiki --no-compile         capture now, compile later
+/harvest:wiki --session <id|path>  harvest a past session
+/harvest:wiki --local              only this repository's wiki
+/harvest:wiki --rules              also propose CLAUDE.md / AGENTS.md rules
 ```
 
 Then, in the new session:
@@ -123,8 +123,8 @@ Then, in the new session:
 ```text
 .claude-plugin/marketplace.json
 plugin/.claude-plugin/plugin.json
-plugin/skills/harvest/SKILL.md
-plugin/skills/harvest/references/harvest.md
+plugin/skills/wiki/SKILL.md
+plugin/skills/wiki/references/harvest.md
 tests/validate.sh
 tests/eval/          behavioural test: fixtures, runner, checks
 ```

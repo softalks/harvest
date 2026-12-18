@@ -1,5 +1,5 @@
 ---
-name: harvest
+name: wiki
 description: "Harvest a session's durable knowledge into an llm-wiki so the session can be discarded and the next one can pick up where it stopped. A persistent agility level from 0 (care first) to 10 (leave now) sets how much it asks and checks; without approval it leaves a decision report that review mode checks later. Runs only when the user types the command."
 argument-hint: "[\"focus hint\"] [level [0-10]] [--level <0-10>] [--review|--dry-run] [--session <id|path>] [--persist] [--rules] [--no-compile] [--wiki <name>] [--local] [--include-archived]"
 disable-model-invocation: true
@@ -53,8 +53,8 @@ Say which level is in force, and where it came from, at the top of the plan
 or report. A value that is not a whole number from 0 to 10 is an error to
 report, and the run uses 5.
 
-`/harvest:harvest level` shows the level in force and its source, and stops.
-`/harvest:harvest level N` stores it and stops: it sets the
+`/harvest:wiki level` shows the level in force and its source, and stops.
+`/harvest:wiki level N` stores it and stops: it sets the
 `harvest-agility: N` line in the hub's `README.md` (with `--local`, or with
 no hub, in the local wiki's), replacing the line if present, appending it
 otherwise, creating the file with that single line if it is missing. It
@@ -311,7 +311,7 @@ Proposals stay in the report; apply one only after the user approves it.
    all its conditions hold; otherwise `Discard verdict: not yet`, listing
    exactly what remains. A harvest at level 7 or above that meets them ends `Discard
    verdict: safe (review pending)`. After persisting, running
-   `/harvest:harvest` again on the same session finds nothing new and
+   `/harvest:wiki` again on the same session finds nothing new and
    re-checks the verdict. Never discard, archive, or clear the session
    yourself.
 
@@ -319,7 +319,7 @@ Proposals stay in the report; apply one only after the user approves it.
 
 ## Review Mode
 
-`/harvest:harvest --review` checks afterwards what harvests at level 7 or
+`/harvest:wiki --review` checks afterwards what harvests at level 7 or
 above decided alone. It asks whatever the level in force. It needs no
 session: the decision reports carry what it needs.
 
@@ -350,30 +350,30 @@ session: the decision reports carry what it needs.
 
 ```bash
 # At the level in force (5 unless set): plan first, write after one approval
-/harvest:harvest
+/harvest:wiki
 
 # Leave now, this once: write without questions, leave a decision report
-/harvest:harvest --level 9 --persist
+/harvest:wiki --level 9 --persist
 
 # Later, in any session: check what that harvest decided alone
-/harvest:harvest --review
+/harvest:wiki --review
 
 # Show the level in force; make 7 the level from now on
-/harvest:harvest level
-/harvest:harvest level 7
+/harvest:wiki level
+/harvest:wiki level 7
 
 # Agility is not a priority: decide item by item, check everything
-/harvest:harvest "auth migration" --level 0
+/harvest:wiki "auth migration" --level 0
 
 # Preview only
-/harvest:harvest --dry-run --rules
+/harvest:wiki --dry-run --rules
 
 # Capture now, compile later
-/harvest:harvest --no-compile
+/harvest:wiki --no-compile
 
 # Harvest an archived or inactive session
-/harvest:harvest --session 9f69d800-a79f-4681-8305-f12f642be897
+/harvest:wiki --session 9f69d800-a79f-4681-8305-f12f642be897
 
 # Only what belongs in this repository's wiki
-/harvest:harvest --local
+/harvest:wiki --local
 ```

@@ -359,7 +359,7 @@ the hub's.
 - Harvest never crosses another workflow's gate: no Idea approval or
   promotion, no `verified`, no thesis verdict, no edits to `schema.md`,
   `config.md`, or agent instruction files (the `harvest-agility` line that
-  `/harvest:harvest level N` sets in a `README.md` is the one exception), no topic creation, archive,
+  `/harvest:wiki level N` sets in a `README.md` is the one exception), no topic creation, archive,
   retraction, or session-capture change. It proposes them.
 
 ## Discard Verdict

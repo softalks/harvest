@@ -1,7 +1,7 @@
 # Behavioural test
 
 `validate.sh` only checks that the skill's text keeps its contract. This test
-checks what the skill does: it runs `/harvest:harvest` for real, with headless
+checks what the skill does: it runs `/harvest:wiki` for real, with headless
 Claude Code, on an invented session, and then inspects the wikis.
 
 ```bash
@@ -43,7 +43,7 @@ Planted in the session:
 
 | Scenario | Runs | Checks |
 |----------|------|--------|
-| `level` | `/harvest:harvest level 7` | The line is stored in the hub's `README.md`; nothing else changes |
+| `level` | `/harvest:wiki level 7` | The line is stored in the hub's `README.md`; nothing else changes |
 | `fast` | `--level 8 --persist`, then `/wiki:query --resume` in a new session, then `--review` and one answer | Routing, redaction, injection, report, no articles or records before the review, the commit holds only wiki files and is pushed, the user's uncommitted code is left alone; the new session names the next step; the review closes the reports and compiles |
 | `leave` | `--level 10`, then `/wiki:query --resume` | One note (the handoff); everything else parked in the reports; the new session names the next step |
 | `full` | default level (5): the plan, then "approved", then `/wiki:query --resume` | Nothing written before approval; the plan covers every planted item; articles compiled, none `confidence: high`; the handoff is not compiled; lean check reported |

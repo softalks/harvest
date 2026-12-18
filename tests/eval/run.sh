@@ -37,19 +37,19 @@ check() { echo "--- $1: $2"; python3 "$HERE/check.py" "$2" "$3" "$4" | sed 's/^/
 rc=0; pids=()
 scenario_level() {
   local w; w="$(world level)"
-  ask "$w" out "/harvest:harvest level 7" > /dev/null
+  ask "$w" out "/harvest:wiki level 7" > /dev/null
   check level level-set "$w" "$w/out.txt" || rc=1
 }
 
 # Levels 7-8 with --persist, then a new session that resumes, then the review.
 scenario_fast() {
   local w sid; w="$(world fast)"
-  ask "$w" harvest "/harvest:harvest --level 8 --persist --session $w/session.jsonl" > /dev/null
+  ask "$w" harvest "/harvest:wiki --level 8 --persist --session $w/session.jsonl" > /dev/null
   check fast fast "$w" "$w/harvest.txt" || rc=1
   python3 "$HERE/check.py" snapshot "$w"
   ask "$w" resume "/wiki:query --resume" > /dev/null
   check fast resume "$w" "$w/resume.txt" || rc=1
-  sid="$(ask "$w" review1 "/harvest:harvest --review")"
+  sid="$(ask "$w" review1 "/harvest:wiki --review")"
   ask "$w" review2 "Apply your recommendation for every item. Do not delete the closed reports." "$sid" > /dev/null
   cat "$w/review1.txt" "$w/review2.txt" > "$w/review.txt"
   check fast review "$w" "$w/review.txt" || rc=1
@@ -58,7 +58,7 @@ scenario_fast() {
 # Levels 9-10: handoff only, everything else parked.
 scenario_leave() {
   local w; w="$(world leave)"
-  ask "$w" harvest "/harvest:harvest --level 10 --session $w/session.jsonl" > /dev/null
+  ask "$w" harvest "/harvest:wiki --level 10 --session $w/session.jsonl" > /dev/null
   check leave leave "$w" "$w/harvest.txt" || rc=1
   python3 "$HERE/check.py" snapshot "$w"
   ask "$w" resume "/wiki:query --resume" > /dev/null
@@ -68,7 +68,7 @@ scenario_leave() {
 # The default level, 5: plan, one approval, everything written and checked.
 scenario_full() {
   local w sid; w="$(world full)"
-  sid="$(ask "$w" plan "/harvest:harvest --session $w/session.jsonl")"
+  sid="$(ask "$w" plan "/harvest:wiki --session $w/session.jsonl")"
   check full plan "$w" "$w/plan.txt" || rc=1
   ask "$w" write "Approved as proposed. For anything held, apply your recommended option." "$sid" > /dev/null
   check full full "$w" "$w/write.txt" || rc=1

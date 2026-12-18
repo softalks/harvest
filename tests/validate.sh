@@ -3,8 +3,8 @@
 set -u
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SKILL="$ROOT/plugin/skills/harvest/SKILL.md"
-REF="$ROOT/plugin/skills/harvest/references/harvest.md"
+SKILL="$ROOT/plugin/skills/wiki/SKILL.md"
+REF="$ROOT/plugin/skills/wiki/references/harvest.md"
 PLUGIN_JSON="$ROOT/plugin/.claude-plugin/plugin.json"
 MARKET_JSON="$ROOT/.claude-plugin/marketplace.json"
 
