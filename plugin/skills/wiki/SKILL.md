@@ -205,7 +205,8 @@ reference in this order:
    an index that looks empty is not evidence. What is already there is
    dropped or linked, and what the session contradicts becomes an update.
 2. **Scope**: `local` or `hub`. Split mixed items; never copy across wikis.
-3. **Wiki and topic**, **kind and layer** (placement map), and **action**:
+3. **Wiki and topic** (by the item's subject, reference: "Topic Targeting"),
+   **kind and layer** (placement map), and **action**:
    new, append, update, or propose.
 4. Mark as **held** anything whose scope or topic is unclear, that needs a new
    topic, that may be sensitive, or that has no destination (`unplaced`).

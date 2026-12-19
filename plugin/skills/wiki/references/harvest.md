@@ -279,6 +279,16 @@ Items may spread over several active topics; each gets its own note about its
 own subject. No topic fits → hold the item and propose a new topic. Archived
 topics are skipped unless explicitly included.
 
+- **Route by subject, not by circumstance.** An item goes to the topic of what
+  it is about, not to the topic of the activity during which it was learned. A
+  fact about the tool the session ran in, learned while working on a topic,
+  belongs to that tool's topic; when there is none, the item is held and a new
+  topic is proposed.
+- **Existing content is not precedent.** That a topic already holds notes on a
+  subject does not show that the subject belongs to it. When an existing note
+  seems out of the topic's scope, report it as a proposal; never use it to
+  route new items.
+
 ## Lean Check
 
 After writing, read every file this harvest created or changed and test what
