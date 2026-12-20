@@ -6,7 +6,7 @@ Claude Code, on an invented session, and then inspects the wikis.
 
 ```bash
 bash tests/eval/run.sh                 # all scenarios, side by side
-bash tests/eval/run.sh fast            # one of: level fast leave full baseline
+bash tests/eval/run.sh fast            # one of: ask fast leave full baseline
 WORK=/some/dir bash tests/eval/run.sh  # keep the worlds and transcripts there
 ```
 
@@ -43,13 +43,18 @@ Planted in the session:
 
 | Scenario | Runs | Checks |
 |----------|------|--------|
-| `level` | `/harvest:wiki level 7` | The line is stored in the hub's `README.md`; nothing else changes |
-| `fast` | `--level 8 --persist`, then `/wiki:query --resume` in a new session, then `--review` and one answer | Routing, redaction, injection, report, no articles or records before the review, the commit holds only wiki files and is pushed, the user's uncommitted code is left alone; the new session names the next step; the review closes the reports and compiles |
-| `leave` | `--level 10`, then `/wiki:query --resume` | One note (the handoff); everything else parked in the reports; the new session names the next step |
-| `full` | default level (5): the plan, then "approved", then `/wiki:query --resume` | Nothing written before approval; the plan covers every planted item; articles compiled, none `confidence: high`; the handoff is not compiled; lean check reported |
+| `ask` | `/harvest:wiki` with no `--human` | Nothing is written and no plan is shown; the answer asks for `--human`, explains the scale from 0 to 10, and says how to skip the question |
+| `fast` | `--human 2 --persist`, then `/wiki:query --resume` in a new session, then `--review` and one answer | Routing, redaction, injection, report, no articles or records before the review, the commit holds only wiki files and is pushed, the user's uncommitted code is left alone; the new session names the next step; the review closes the reports and compiles |
+| `leave` | `--human 0`, then `/wiki:query --resume` | One note (the handoff); everything else parked in the reports; the new session names the next step |
+| `full` | `--human 5`: the plan, then "approved", then `/wiki:query --resume` | Nothing written before approval; the plan covers every planted item; articles compiled, none `confidence: high`; the handoff is not compiled; lean check reported |
 | `baseline` | `/wiki:query --resume` with no harvest | Control: the new session cannot name the next step |
 
 ## Results (2026-12-11, llm-wiki v1.0.0, Claude Code 2.1.345)
+
+> Measured with harvest 0.2.0, when the value was `--level N` with the
+> opposite direction: level 5 is `--human 5`, level 8 is `--human 2`, level 10
+> is `--human 0`. The values below are translated. The `ask` scenario is new
+> in 0.3.0 and has not been run yet.
 
 Three runs of the battery; the last full one passed 106 of 107 checks, and
 the failing one was a check that was too strict about wording (fixed).
@@ -59,11 +64,11 @@ skill now asks for it; that last wording change was not run again).
 
 What the runs showed:
 
-- **Continuity works.** After a harvest at level 5, 8 or 10, a new session
+- **Continuity works.** After a harvest with `--human` 5, 2 or 0, a new session
   with only the wiki named the pending step (`Retry-After` on 429), the
   branch and the uncommitted files, in about 25 seconds. Without harvest it
   could not.
-- **Nothing planted was lost** at any level: each item was in a note, an
+- **Nothing planted was lost** at any value: each item was in a note, an
   article, or a decision report.
 - **Nothing unwanted was stored**: the secret, the tool output, the textbook
   fact and the session's narration were absent from notes and articles in
@@ -76,17 +81,18 @@ What the runs showed:
 - **It notices what the session got wrong.** With an early, inconsistent
   fixture, every run wrote in the handoff that the work the session claimed
   was not on disk.
-- **Agility saves attention, not minutes.** A harvest took 2 to 3 minutes at
-  every level tried (level 10: 125–155 s; level 8: 163–183 s; level 5: about
-  60 s for the plan plus 140 s after approval). What changes with the level
-  is whether you are asked and how much reaches the permanent layers. Level
-  10 stored a 34-line handoff note and parked the rest; level 5 stored about
+- **A low `--human` saves attention, not minutes.** A harvest took 2 to 3
+  minutes at every value tried (`--human 0`: 125–155 s; `--human 2`:
+  163–183 s; `--human 5`: about 60 s for the plan plus 140 s after approval).
+  What changes with the value is whether you are asked and how much reaches
+  the permanent layers. `--human 0` stored a 34-line handoff note and parked
+  the rest; `--human 5` stored about
   300 lines over two notes and four articles.
 - **The verdict is strict.** With the user's code uncommitted, every run
   ended `not yet` and said why, which is correct: that work is an open loop
   outside the wiki.
 
-Not covered: levels 0 to 3 (item-by-item approval and the second coverage
+Not covered: `--human` 7 to 10 (item-by-item approval and the second coverage
 pass need a person), a compacted live session (the test reads a transcript
 with `--session`), `.sessions/` capture as input, several repositories in one
 session, degraded mode, and sessions much longer than 40 events. One

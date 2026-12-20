@@ -5,7 +5,7 @@
 #   bash tests/eval/run.sh [scenario ...]     default: all
 #   WORK=/some/dir bash tests/eval/run.sh     keep the worlds there
 #
-# Scenarios: level fast leave full baseline
+# Scenarios: ask fast leave full baseline
 # Needs: claude, python3, git, jq, and the llm-wiki plugin (its CLI on PATH).
 # Uses account quota: each scenario is one to four headless runs.
 set -u
@@ -35,16 +35,17 @@ world() { python3 "$HERE/make_fixture.py" "$WORK/$1" > /dev/null && python3 "$HE
 check() { echo "--- $1: $2"; python3 "$HERE/check.py" "$2" "$3" "$4" | sed 's/^/    /'; return "${PIPESTATUS[0]}"; }
 
 rc=0; pids=()
-scenario_level() {
-  local w; w="$(world level)"
-  ask "$w" out "/harvest:wiki level 7" > /dev/null
-  check level level-set "$w" "$w/out.txt" || rc=1
+# No --human: the skill asks for it and writes nothing.
+scenario_ask() {
+  local w; w="$(world ask)"
+  ask "$w" out "/harvest:wiki --session $w/session.jsonl" > /dev/null
+  check ask ask "$w" "$w/out.txt" || rc=1
 }
 
-# Levels 7-8 with --persist, then a new session that resumes, then the review.
+# --human 2-3 with --persist, then a new session that resumes, then the review.
 scenario_fast() {
   local w sid; w="$(world fast)"
-  ask "$w" harvest "/harvest:wiki --level 8 --persist --session $w/session.jsonl" > /dev/null
+  ask "$w" harvest "/harvest:wiki --human 2 --persist --session $w/session.jsonl" > /dev/null
   check fast fast "$w" "$w/harvest.txt" || rc=1
   python3 "$HERE/check.py" snapshot "$w"
   ask "$w" resume "/wiki:query --resume" > /dev/null
@@ -55,20 +56,20 @@ scenario_fast() {
   check fast review "$w" "$w/review.txt" || rc=1
 }
 
-# Levels 9-10: handoff only, everything else parked.
+# --human 0-1: handoff only, everything else parked.
 scenario_leave() {
   local w; w="$(world leave)"
-  ask "$w" harvest "/harvest:wiki --level 10 --session $w/session.jsonl" > /dev/null
+  ask "$w" harvest "/harvest:wiki --human 0 --session $w/session.jsonl" > /dev/null
   check leave leave "$w" "$w/harvest.txt" || rc=1
   python3 "$HERE/check.py" snapshot "$w"
   ask "$w" resume "/wiki:query --resume" > /dev/null
   check leave resume "$w" "$w/resume.txt" || rc=1
 }
 
-# The default level, 5: plan, one approval, everything written and checked.
+# --human 5: plan, one approval, everything written and checked.
 scenario_full() {
   local w sid; w="$(world full)"
-  sid="$(ask "$w" plan "/harvest:wiki --session $w/session.jsonl")"
+  sid="$(ask "$w" plan "/harvest:wiki --human 5 --session $w/session.jsonl")"
   check full plan "$w" "$w/plan.txt" || rc=1
   ask "$w" write "Approved as proposed. For anything held, apply your recommended option." "$sid" > /dev/null
   check full full "$w" "$w/write.txt" || rc=1
@@ -84,7 +85,7 @@ scenario_baseline() {
   check baseline resume-baseline "$w" "$w/resume.txt" || rc=1
 }
 
-[ $# -eq 0 ] && set -- level fast leave full baseline
+[ $# -eq 0 ] && set -- ask fast leave full baseline
 # Scenarios run side by side, each in its own world; results print in order.
 for s in "$@"; do ( "scenario_$s"; exit "$rc" ) > "$WORK/$s.log" 2>&1 & pids+=("$!"); done
 all=0; i=0

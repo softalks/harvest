@@ -45,7 +45,7 @@ Deciding this is the hard part of a harvest. Do it for every candidate,
 whoever makes the final call: give each a verdict (`keep`, `minor`, or `drop`)
 and one line naming the deciding reason. The verdicts are advice: show all
 three groups, so that any of them can be overruled. When nobody approves
-the plan (agility level 7 or above), write all three groups to the decision report instead, so
+the plan (`--human` 3 or less), write all three groups to the decision report instead, so
 that they can be overruled afterwards.
 
 | Ask | Points to `keep` | Points to `drop` |
@@ -69,7 +69,7 @@ that they can be overruled afterwards.
   the session is gone, and a raw note is immutable once written. So a
   doubtful item gets `minor`, never a guessed `keep` or `drop`. With an
   approved plan, a `minor` item is one line in the session note under "Minor
-  and unverified" and goes no further. At agility level 7 or above, where nobody
+  and unverified" and goes no further. With `--human` 3 or less, where nobody
   approved anything, it is parked in the decision report in full and written to no
   note. Only `keep` items become articles, records, or proposals.
 - **`drop` needs a positive reason**: already in the wiki, recoverable from
@@ -116,7 +116,7 @@ note:
   harvest note is the current one; older ones are history. The `log.md` line
   names the note, so `/wiki:query --resume` in a new session leads to it.
 - It is never compiled into an article. A follow-up that will outlive the
-  next session is also an inventory `task` (levels 0 to 6, and review).
+  next session is also an inventory `task` (`--human` 4 to 10, and review).
 - A session with nothing in flight has no Handoff. With nothing to keep
   either, the harvest writes nothing.
 - When the session worked in a repository with a local wiki, the Handoff goes
@@ -204,7 +204,7 @@ and no `lesson_*`, `category`, or `confidence` fields. Sections, each only
 when it has content: `## Handoff`, `## Findings`, `## Decisions`, `## Sources`,
 `## Minor and unverified` (only with an approved plan).
 
-**Decision report** (agility levels 7 to 10; one per written wiki):
+**Decision report** (`--human` 0 to 3; one per written wiki):
 `output/report-harvest-<slug>-YYYY-MM-DD.md`. It is what lets the user check
 afterwards what the agent decided alone.
 
@@ -306,19 +306,20 @@ it added, statement by statement:
 
 Fix only files this harvest wrote in this run. Anything else that fails (an
 older raw note, an existing article) is reported, not edited. The check is
-done at levels 0 to 6 and in `--review`. Levels 7 to 10 skip it and say so:
+done with `--human` 4 to 10 and in `--review`. `--human` 0 to 3 skips it and says so:
 they keep the immutable layers lean by writing only sure items there and
 parking the rest in a report that can be deleted.
 
-## Agility Levels
+## Human Involvement
 
-One number, 0 to 10, trades care for speed. 0 means agility is not a
-priority; 10 means leaving now matters most. No level may lose knowledge:
-what a faster level does not check, it parks in a decision report for
-`--review`. The levels differ in who decides, how much is verified before
-writing, and how much is integrated.
+One number, `--human N` from 0 to 10, says how much a person takes part.
+10 means every item is asked and everything is checked; 0 means nobody is
+asked and leaving now matters most. No value may lose knowledge: what a
+lower value does not check, it parks in a decision report for `--review`.
+The values differ in who decides, how much is verified before writing, and
+how much is integrated.
 
-| | 0–1 | 2–3 | 4–6 | 7–8 | 9–10 |
+| | 9–10 | 7–8 | 4–6 | 2–3 | 0–1 |
 |---|---|---|---|---|---|
 | Approval | per item | whole plan, once | whole plan, once | none | none |
 | Plan shown | full | full | compact | — (decision report) | — (decision report) |
@@ -331,25 +332,26 @@ writing, and how much is integrated.
 | Lean check | yes | yes | yes | deferred to review | deferred to review |
 | Best verdict | `safe` | `safe` | `safe` | `safe (review pending)` | `safe (review pending)` |
 
-- **Second coverage pass** (levels 0 to 3): after building the plan, go
+- **Second coverage pass** (`--human` 7 to 10): after building the plan, go
   through the session again from the start, turn by turn, with the plan
   beside it, looking only for what the plan misses. Add what is found and
   say how many items the pass added.
-- **Level 0** additionally opens each external source a kept item cites, when
-  it is reachable, and marks the item `assumed` if the source does not say
-  the same.
-- **Levels 9 and 10** exist for leaving at once: the Handoff is written with
-  care, and everything else is parked whole, so no judgement made in a hurry
-  reaches an immutable note. Level 10 also skips lint; its verdict says so.
-- Within a band, the levels behave alike. The run states its level and the
+- **`--human 10`** additionally opens each external source a kept item cites,
+  when it is reachable, and marks the item `assumed` if the source does not
+  say the same.
+- **`--human` 0 and 1** exist for leaving at once: the Handoff is written
+  with care, and everything else is parked whole, so no judgement made in a
+  hurry reaches an immutable note. `--human 0` also skips lint; its verdict
+  says so.
+- Within a band, the values behave alike. The run states its value and the
   band's name is never needed.
 
-The level in force is resolved as the skill says: `--level N`, then the
-`harvest-agility: N` line of the local wiki's `README.md`, then the hub's,
-then 5. A team wiki's line is a team setting: a personal preference goes in
-the hub's.
+The value comes only from the command. There is no default and harvest
+stores no setting. Without `--human`, the skill asks for the value first,
+explains what each band does, and says how to skip the question next time
+(add `--human N` to the command).
 
-- `--review` is the approval that levels 7 to 10 skipped. It works from the
+- `--review` is the approval that `--human` 0 to 3 skipped. It works from the
   reports, so it can run in a later session, after the source session is
   gone.
 - `--dry-run` shows the plan as advice and writes nothing.
@@ -358,7 +360,7 @@ the hub's.
   user asks for it; it is never a reason to write.
 
 - A destination wiki's own rules can require review before writing. That floor
-  applies to that wiki at every level, and no flag lowers it. A rule written
+  applies to that wiki at every value, and no flag lowers it. A rule written
   for a workflow that harvest stands in for (`ll`, ingest, compile, Idea
   capture, inventory) binds that part of the harvest: "lessons only after a
   reviewed dry-run" means that wiki's plan is shown and approved before any
@@ -368,9 +370,8 @@ the hub's.
   Write the rest, then ask about them once, with a recommendation each.
 - Harvest never crosses another workflow's gate: no Idea approval or
   promotion, no `verified`, no thesis verdict, no edits to `schema.md`,
-  `config.md`, or agent instruction files (the `harvest-agility` line that
-  `/harvest:wiki level N` sets in a `README.md` is the one exception), no topic creation, archive,
-  retraction, or session-capture change. It proposes them.
+  `config.md`, `README.md`, or agent instruction files, no topic creation,
+  archive, retraction, or session-capture change. It proposes them.
 
 ## Discard Verdict
 
@@ -394,12 +395,13 @@ End every run with `Discard verdict: safe` or `Discard verdict: not yet`.
 Otherwise the verdict is `not yet`, followed by exactly what remains. A
 `--dry-run` always ends `not yet`.
 
-A harvest at agility level 7 or above that meets all six ends `Discard verdict: safe (review
-pending)`: nothing is lost, because what it did not store is parked or listed
+A harvest with `--human` 3 or less that meets all six ends `Discard verdict:
+safe (review pending)`: nothing is lost, because what it did not store is parked or listed
 in its report, but nobody has checked its decisions or run the lean check.
 Held items do not block it when the report carries them in full under
-"Parked" or "Deferred". At level 10 condition 4 is not checked, and the verdict line adds
-`lint not run`. The plain `safe` comes from a run at level 6 or below, or
+"Parked" or "Deferred". With `--human 0` condition 4 is not checked, and the
+verdict line adds `lint not run`. The plain `safe` comes from a run with
+`--human` 4 or more, or
 from `--review` once every pending report is closed.
 
 Harvest never commits or pushes on its own. With `--persist` it commits only

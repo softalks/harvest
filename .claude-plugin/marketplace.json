@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "softalks",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Session harvest for llm-wiki.",
   "owner": {
     "name": "softalks"
@@ -10,7 +10,7 @@
     {
       "name": "harvest",
       "description": "Harvest a session's durable knowledge into an llm-wiki so the session can be discarded and the next one can resume.",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "author": {
         "name": "softalks"
       },

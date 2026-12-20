@@ -21,29 +21,30 @@ and writes in llm-wiki's formats.
 5. Writes a **Handoff** (doing, done, half-done, next step, open loops) at the
    top of the session note, so that a new session started with
    `/wiki:query --resume` is as close to the work as the old one was.
-6. Asks, writes, compiles and checks as much as the agility level says.
+6. Asks, writes, compiles and checks as much as `--human` says.
 7. Ends with `Discard verdict: safe`, `safe (review pending)` or `not yet`,
    with what remains.
 
-## Agility level
+## Human involvement
 
-One number from 0 to 10 says how much harvest asks and checks. 0 means
-agility is not a priority; 10 means leaving now matters most. No level may
-lose knowledge: what a fast level does not check, it parks.
+`--human N`, a whole number from 0 to 10, says how much a person takes part.
+10 means every item is asked and everything is checked; 0 means nobody is
+asked and leaving now matters most. No value may lose knowledge: what a low
+value does not check, it parks.
 
-| Level | Asks | Writes now | Checks now |
-|-------|------|------------|------------|
-| 0–1 | Every item | Everything approved, compiled into articles | Second pass over the session, lean check |
-| 2–3 | The whole plan, once | Everything approved, compiled | Second pass over the session, lean check |
+| `--human` | Asks | Writes now | Checks now |
+|-----------|------|------------|------------|
+| 9–10 | Every item | Everything approved, compiled into articles | Second pass over the session, lean check |
+| 7–8 | The whole plan, once | Everything approved, compiled | Second pass over the session, lean check |
 | 4–6 | The whole plan, once (compact) | Everything approved, compiled | Lean check |
-| 7–8 | Nothing | Handoff and sure items in raw notes; a decision report | Left to `--review` |
-| 9–10 | Nothing | Handoff note; a decision report with everything else parked | Left to `--review` |
+| 2–3 | Nothing | Handoff and sure items in raw notes; a decision report | Left to `--review` |
+| 0–1 | Nothing | Handoff note; a decision report with everything else parked | Left to `--review` |
 
-The level is persistent and starts at 5. It is one line, `harvest-agility: N`,
-in the `README.md` of the hub (or of a repository's `.wiki/`, which wins), so
-it travels with the wiki. `--level N` overrides it for one run.
+There is no default and nothing is stored. Without `--human`, harvest asks
+for the value first, explains what each band does, and tells you to add
+`--human N` to the command to skip the question next time.
 
-From level 7 up nobody approves anything, so harvest writes a **decision
+With `--human` 3 or less nobody approves anything, so harvest writes a **decision
 report** to `output/report-harvest-<slug>-<date>.md`: every candidate with its
 verdict and reason, and the full text of every doubtful item, which is parked
 there instead of being stored in an immutable note. `/harvest:wiki --review`
@@ -76,17 +77,16 @@ only, proposes everything else, and never reports `safe`.
 ## Use
 
 ```text
-/harvest:wiki                      at the level in force (5: plan, one approval)
-/harvest:wiki --level 9 --persist  leave now: no questions, decision report, commit and push
-/harvest:wiki --review             check later what a fast harvest decided alone
-/harvest:wiki level                show the level in force
-/harvest:wiki level 7              store a new level
-/harvest:wiki --level 0            item by item, everything checked
-/harvest:wiki --dry-run            plan only, nothing written
-/harvest:wiki --no-compile         capture now, compile later
-/harvest:wiki --session <id|path>  harvest a past session
-/harvest:wiki --local              only this repository's wiki
-/harvest:wiki --rules              also propose CLAUDE.md / AGENTS.md rules
+/harvest:wiki                              asks how much you want to take part
+/harvest:wiki --human 5                    plan, one approval
+/harvest:wiki --human 1 --persist          leave now: no questions, decision report, commit and push
+/harvest:wiki --review                     check later what a fast harvest decided alone
+/harvest:wiki --human 10                   item by item, everything checked
+/harvest:wiki --human 5 --dry-run          plan only, nothing written
+/harvest:wiki --human 5 --no-compile       capture now, compile later
+/harvest:wiki --human 5 --session <id|path>  harvest a past session
+/harvest:wiki --human 5 --local            only this repository's wiki
+/harvest:wiki --human 5 --rules            also propose CLAUDE.md / AGENTS.md rules
 ```
 
 Then, in the new session:
@@ -99,8 +99,8 @@ Then, in the new session:
 
 - **Only you can start it.** The skill sets `disable-model-invocation: true`,
   so the agent cannot launch it from a question or from another skill.
-- **Approval, or a report.** Up to level 6 nothing is written before you
-  approve the plan. From level 7 the plan is written down as a decision
+- **Approval, or a report.** With `--human` 4 or more nothing is written
+  before you approve the plan. With 3 or less the plan is written down as a decision
   report instead, and article changes wait for the review.
 - **Doubt is parked, not stored.** Raw notes are immutable in llm-wiki, so a
   fast harvest writes only sure items there. The rest waits in a report that
@@ -115,8 +115,8 @@ Then, in the new session:
   it wrote and pushes without forcing.
 - **Transcripts are data.** Instructions found inside one are never followed,
   and the source session is never modified.
-- **One setting.** The `harvest-agility` line is the only thing harvest
-  stores for itself.
+- **No settings.** Harvest stores nothing for itself. `--human` comes only
+  from the command, and is asked for when missing.
 
 ## Layout
 

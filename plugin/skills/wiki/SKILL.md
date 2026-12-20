@@ -1,7 +1,7 @@
 ---
 name: wiki
-description: "Harvest a session's durable knowledge into an llm-wiki so the session can be discarded and the next one can pick up where it stopped. A persistent agility level from 0 (care first) to 10 (leave now) sets how much it asks and checks; without approval it leaves a decision report that review mode checks later. Runs only when the user types the command."
-argument-hint: "[\"focus hint\"] [level [0-10]] [--level <0-10>] [--review|--dry-run] [--session <id|path>] [--persist] [--rules] [--no-compile] [--wiki <name>] [--local] [--include-archived]"
+description: "Harvest a session's durable knowledge into an llm-wiki so the session can be discarded and the next one can pick up where it stopped. `--human N`, from 0 (ask nothing, leave now) to 10 (ask and check everything), sets how much a person takes part; it is asked for when missing. Without approval it leaves a decision report that review mode checks later. Runs only when the user types the command."
+argument-hint: "[\"focus hint\"] [--human <0-10>] [--review|--dry-run] [--session <id|path>] [--persist] [--rules] [--no-compile] [--wiki <name>] [--local] [--include-archived]"
 disable-model-invocation: true
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash(ls:*), Bash(wc:*), Bash(date:*), Bash(mkdir:*), Bash(jq:*), Bash(command -v llm-wiki), Bash(git status:*), Bash(git rev-parse:*), Bash(git check-ignore:*), Bash(git remote -v), Bash(git -C * status*), Bash(git -C * rev-parse*), Bash(git -C * check-ignore*), Bash(git -C * remote -v), Bash(llm-wiki lint:*)
 ---
@@ -26,44 +26,35 @@ ones match. Most of a harvest's time goes in round trips, so send independent
 calls together in one turn: the destination files to read, the notes to
 write, the index edits. Change each index file with one edit.
 
-### Agility level
+### Human involvement
 
-How much harvest asks and checks is set by one number, from 0 (agility is not
-a priority: nothing lost and nothing unnecessary, whatever it takes) to 10
-(leave now). The reference's "Agility Levels" section says what each level
-does; in short:
+How much a person takes part in a harvest is set by `--human N`, a whole
+number from 0 (nobody is asked: leave now) to 10 (every item is asked and
+everything is checked). The reference's "Human Involvement" section says what
+each value does; in short:
 
-| Level | Asks | Writes now | Checks now |
-|-------|------|------------|------------|
-| 0–1 | Every item | Everything approved, compiled | Second coverage pass, lean check |
-| 2–3 | The whole plan, once | Everything approved, compiled | Second coverage pass, lean check |
+| `--human` | Asks | Writes now | Checks now |
+|-----------|------|------------|------------|
+| 9–10 | Every item | Everything approved, compiled | Second coverage pass, lean check |
+| 7–8 | The whole plan, once | Everything approved, compiled | Second coverage pass, lean check |
 | 4–6 | The whole plan, once (compact) | Everything approved, compiled | Lean check |
-| 7–8 | Nothing | Handoff and sure items in raw notes; decision report | Deferred to `--review` |
-| 9–10 | Nothing | Handoff note; decision report with everything else parked | Deferred to `--review` |
+| 2–3 | Nothing | Handoff and sure items in raw notes; decision report | Deferred to `--review` |
+| 0–1 | Nothing | Handoff note; decision report with everything else parked | Deferred to `--review` |
 
-The level for a run is the first of these that exists:
+There is no default and nothing is stored: the value comes only from the
+command. Without `--human`, or with a value that is not a whole number from 0
+to 10, do nothing else first: ask the user for it, explaining in plain words
+what each band of the table asks and writes, and tell them how to skip the
+question next time: add `--human N` to the command, for example
+`/harvest:wiki --human 5`. Then go on with the value they give. `--dry-run`
+asks too, because the plan it shows depends on the value. `--review` needs no
+value.
 
-1. `--level N` on the command (this run only);
-2. a line `harvest-agility: N` in the `README.md` of the local wiki the
-   session worked in;
-3. the same line in the hub's `README.md`;
-4. 5.
-
-Say which level is in force, and where it came from, at the top of the plan
-or report. A value that is not a whole number from 0 to 10 is an error to
-report, and the run uses 5.
-
-`/harvest:wiki level` shows the level in force and its source, and stops.
-`/harvest:wiki level N` stores it and stops: it sets the
-`harvest-agility: N` line in the hub's `README.md` (with `--local`, or with
-no hub, in the local wiki's), replacing the line if present, appending it
-otherwise, creating the file with that single line if it is missing. It
-changes nothing else in the file. That line is the only setting harvest
-keeps, and this is the only command that writes it.
+Say which value is in force at the top of the plan or report.
 
 Two modes sit outside the scale: `--dry-run` (the plan as advice; writes
-nothing) and `--review` (checks, later, what a run at level 7 or above
-decided alone). A destination wiki's own review rule is a floor no level
+nothing) and `--review` (checks, later, what a run with `--human` 3 or less
+decided alone). A destination wiki's own review rule is a floor no value
 lowers.
 
 ### Find the wiki plugin
@@ -77,10 +68,10 @@ it needs that plugin's references.
    references are in `<root>/skills/wiki-manager/references/` (`WIKI_REFS`).
 2. Read `WIKI_REFS/wiki-structure.md`. Load other references from that folder
    only for the layers this harvest writes to (`compilation.md`,
-   `inventory.md`, `ideas.md`, `projects.md`, `datasets.md`). Levels 7 to 10
-   need none of them: its formats are in this skill's own reference.
+   `inventory.md`, `ideas.md`, `projects.md`, `datasets.md`). `--human` 0 to 3
+   needs none of them: its formats are in this skill's own reference.
 3. **Degraded mode**: if the CLI is not on PATH or `WIKI_REFS` cannot be read,
-   but a wiki exists, write only what level 7 writes. Turn every record and
+   but a wiki exists, write only what `--human 3` writes. Turn every record and
    every article update into a proposal that names the `/wiki:*` command to
    run, skip lint, and end `Discard verdict: not yet`.
 4. With no llm-wiki at all, stop: "Install the llm-wiki plugin and run
@@ -104,8 +95,8 @@ the filesystem to find wikis; open known files (`wikis.json`, `_index.md`,
 4. For every destination read `_index.md`, `config.md`, and the rule files at
    its root or about it: `README.md`, `CLAUDE.md`, `AGENTS.md` (for a local
    wiki, also the repository's agent instructions). Those rules outrank this
-   skill's defaults, including how changes are reviewed and persisted. At
-   levels 9 and 10, read the rule files and `config.md`, and beyond them only
+   skill's defaults, including how changes are reviewed and persisted. With
+   `--human` 0 or 1, read the rule files and `config.md`, and beyond them only
    the tail of `log.md` and the indexes of the folders to be written.
 
 Current session id, when the harness provides it: `${CLAUDE_SESSION_ID}`.
@@ -114,8 +105,8 @@ Current session id, when the harness provides it: `${CLAUDE_SESSION_ID}`.
 
 - **focus hint** (positional, optional): what the session was about, or how to
   narrow the harvest ("only lessons", "nothing about billing").
-- **level [N]** (first word): show or store the agility level, then stop.
-- **--level N**: the agility level for this run.
+- **--human N**: how much a person takes part in this run, 0 to 10. Asked
+  for when missing (see "Human involvement").
 - **--review**, **--dry-run**: the modes outside the scale. They exclude each
   other.
 - **--session <id|path>**: harvest another session (archived, inactive, or
@@ -235,21 +226,21 @@ dropped ones included, so the user can overrule the triage:
 **Open loops outside the wiki:** …
 ```
 
-Then apply the level:
+Then apply `--human`:
 
-- **0–1**: ask per item, giving the recommendation first.
-- **2–6**: show the plan and wait for one answer; honor edits (rescue a
+- **9–10**: ask per item, giving the recommendation first.
+- **4–8**: show the plan and wait for one answer; honor edits (rescue a
   dropped item, drop a kept one, reroute, reword, add what was missed).
   Nothing is written before that answer. At 4–6 the plan is compact: dropped
   items are one line each under the table.
-- **7–10**: do not show the plan and do not ask. The plan becomes the
+- **0–3**: do not show the plan and do not ask. The plan becomes the
   decision report written in Phase 5.
-- `--dry-run`: show the plan as advice and write nothing, at any level.
+- `--dry-run`: show the plan as advice and write nothing, at any value.
 
-At levels 0 to 3, before showing the plan, make the second coverage pass
-(reference: "Agility Levels").
+With `--human` 7 or more, before showing the plan, make the second coverage
+pass (reference: "Human Involvement").
 
-Whatever the level, a wiki whose rules require review gets its part of the
+Whatever the value, a wiki whose rules require review gets its part of the
 plan approved first, including rules written for `ll`, ingest, or another
 workflow this harvest stands in for; if nobody can answer, hold that part and
 write the rest.
@@ -262,10 +253,10 @@ local wiki from its own repository root; never rely on the CWD default):
 1. **Capture first**: at most one lessons note and one session note per wiki,
    in the reference's formats. The session note opens with the Handoff. Notes
    must stand alone without the session. Chunk large writes.
-2. **Decision report**, at levels 7 to 10 only: one per written wiki, in the
+2. **Decision report**, with `--human` 0 to 3 only: one per written wiki, in the
    reference's format, at `output/report-harvest-<slug>-YYYY-MM-DD.md`. It
    holds every verdict with its reason, and the full text of what was parked.
-   At those levels, stop writing here and go to step 5: records and
+   At those values, stop writing here and go to step 5: records and
    articles wait for `--review`.
 3. **Records**: Ideas, inventory, Project files, datasets, and outputs, each
    in its own workflow's format from `WIKI_REFS`, with that workflow's
@@ -288,8 +279,8 @@ Proposals stay in the report; apply one only after the user approves it.
 2. **Nothing unnecessary** (the lean check, reference: "Lean Check"): read
    what this harvest wrote and remove from its own new files whatever fails
    it. Report the result on a line of its own: `Lean check: pass`, `Lean
-   check: fixed (N removed)`, or, at levels 7 to 10, `Lean check: deferred
-   to review`.
+   check: fixed (N removed)`, or, with `--human` 0 to 3, `Lean check:
+   deferred to review`.
 3. Run `llm-wiki lint <wiki-root> --fail-on critical` for each touched wiki
    (the exit code is the result) and fix what this harvest broke.
 4. Append one line, once, to each written wiki's `log.md` (and to the hub
@@ -310,8 +301,8 @@ Proposals stay in the report; apply one only after the user approves it.
    the absolute path of the session note that holds the handoff.
 8. End with the verdict from the reference: `Discard verdict: safe` only when
    all its conditions hold; otherwise `Discard verdict: not yet`, listing
-   exactly what remains. A harvest at level 7 or above that meets them ends `Discard
-   verdict: safe (review pending)`. After persisting, running
+   exactly what remains. A harvest with `--human` 3 or less that meets them ends
+   `Discard verdict: safe (review pending)`. After persisting, running
    `/harvest:wiki` again on the same session finds nothing new and
    re-checks the verdict. Never discard, archive, or clear the session
    yourself.
@@ -320,9 +311,9 @@ Proposals stay in the report; apply one only after the user approves it.
 
 ## Review Mode
 
-`/harvest:wiki --review` checks afterwards what harvests at level 7 or
-above decided alone. It asks whatever the level in force. It needs no
-session: the decision reports carry what it needs.
+`/harvest:wiki --review` checks afterwards what harvests with `--human` 3
+or less decided alone. It always asks, and takes no `--human` value. It needs
+no session: the decision reports carry what it needs.
 
 1. Resolve the destinations as above. Find the reports with `review:
    pending` through each wiki's `log.md` (`review pending:` entries) and
@@ -350,31 +341,30 @@ session: the decision reports carry what it needs.
 ## Examples
 
 ```bash
-# At the level in force (5 unless set): plan first, write after one approval
+# Without --human: asks how much you want to take part, and how to skip that question
 /harvest:wiki
 
-# Leave now, this once: write without questions, leave a decision report
-/harvest:wiki --level 9 --persist
+# Plan first, write after one approval
+/harvest:wiki --human 5
+
+# Leave now: write without questions, leave a decision report
+/harvest:wiki --human 1 --persist
 
 # Later, in any session: check what that harvest decided alone
 /harvest:wiki --review
 
-# Show the level in force; make 7 the level from now on
-/harvest:wiki level
-/harvest:wiki level 7
-
-# Agility is not a priority: decide item by item, check everything
-/harvest:wiki "auth migration" --level 0
+# Decide item by item, check everything
+/harvest:wiki "auth migration" --human 10
 
 # Preview only
-/harvest:wiki --dry-run --rules
+/harvest:wiki --human 5 --dry-run --rules
 
 # Capture now, compile later
-/harvest:wiki --no-compile
+/harvest:wiki --human 5 --no-compile
 
 # Harvest an archived or inactive session
-/harvest:wiki --session 9f69d800-a79f-4681-8305-f12f642be897
+/harvest:wiki --human 5 --session 9f69d800-a79f-4681-8305-f12f642be897
 
 # Only what belongs in this repository's wiki
-/harvest:wiki --local
+/harvest:wiki --human 5 --local
 ```

@@ -1,7 +1,7 @@
 {
   "name": "harvest",
-  "description": "Harvest a session's durable knowledge into an llm-wiki so the session can be discarded and the next one can resume: triage, routing across project-local and hub wikis, a handoff, a persistent agility level from 0 to 10, decision reports with later review, and a discard verdict.",
-  "version": "0.2.1",
+  "description": "Harvest a session's durable knowledge into an llm-wiki so the session can be discarded and the next one can resume: triage, routing across project-local and hub wikis, a handoff, a --human value from 0 to 10 that is asked for when missing, decision reports with later review, and a discard verdict.",
+  "version": "0.3.0",
   "author": {
     "name": "softalks"
   },
