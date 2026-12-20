@@ -63,7 +63,8 @@ check "start gives the next session line" "$START" '/wiki:query --resume'
 check "start never discards the session" "$START" 'Never discard, archive, or clear the'
 for old in '--human' '--level' 'harvest-agility' '--persist' '--review' '--dry-run' '--session' '--rules' '--no-compile' '--include-archived' '/harvest:wiki'; do
   check_absent "start: old option $old is gone" "$START" "$old"
-  check_absent "reference: old option $old is gone" "$REF" "$old"
+  # The reference names `/wiki:ll --rules`, which is ll's own option.
+  [ "$old" = "--rules" ] || check_absent "reference: old option $old is gone" "$REF" "$old"
 done
 
 # Response commands
@@ -85,7 +86,12 @@ check "reference: only yes runs anything" "$REF" 'Only `/harvest:yes` runs anyth
 check "reference: gaps are not a fixed list" "$REF" 'There is no'
 check "reference: owner from command descriptions" "$REF" 'Read the `description` in the frontmatter'
 check "reference: unowned gaps are asked about" "$REF" 'No command covers it.'
-check "reference: examples are not a boundary" "$REF" '**Examples, not a boundary.**'
+check "reference: examples are not a boundary" "$REF" 'Examples, not a boundary'
+check "reference: what decides the destination" "$REF" '### What Decides The Destination'
+check "reference: worked examples" "$REF" '### Worked Examples'
+check "reference: each example says what it is not" "$REF" '- *Not:*'
+check "reference: conversation knowledge has a destination" "$REF" '--type notes'
+check "reference: valuable things with no wiki destination" "$REF" '### Valuable, With No Wiki Destination'
 check "reference: a previous ll is respected" "$REF" '**A previous `/wiki:ll`.**'
 check "reference: one proposal at a time" "$REF" 'There is never more than one proposal on the table'
 check "reference: explicit question" "$REF" 'one explicit question that'
