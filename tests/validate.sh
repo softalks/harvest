@@ -40,6 +40,26 @@ else
   printf 'SKIP  manifest checks (jq not installed)\n'
 fi
 
+# A change under plugin/ needs a new version: without it, installed copies may not update.
+# Compared with the base branch (BASE_REF, else origin/main), uncommitted changes included.
+base="${BASE_REF:-origin/main}"
+fork="$(git -C "$ROOT" merge-base "$base" HEAD 2>/dev/null)"
+if [ -z "$fork" ]; then
+  # In CI a missing base would hide the check, so it fails there.
+  if [ -n "${CI:-}" ]; then fail "version check: $base not found"; else printf 'SKIP  version check (%s not found)\n' "$base"; fi
+else
+  version() { sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' | head -n 1; }
+  old="$(git -C "$ROOT" show "$base:plugin/.claude-plugin/plugin.json" 2>/dev/null | version)"
+  new="$(version < "$PLUGIN_JSON")"
+  if [ -z "$(git -C "$ROOT" status --porcelain -- plugin)" ] && git -C "$ROOT" diff --quiet "$fork" -- plugin; then
+    pass "plugin/ unchanged: no new version needed"
+  elif [ "$old" != "$new" ]; then
+    pass "plugin/ changed and so did the version ($old -> $new)"
+  else
+    fail "plugin/ changed but the version is still $old: the user decides the new one (see CLAUDE.md)"
+  fi
+fi
+
 # Every skill: frontmatter, its name, user-invoked only, no pre-approved writes
 for s in start yes no doubt explain; do
   f="$SKILLS/$s/SKILL.md"
