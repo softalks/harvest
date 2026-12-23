@@ -106,9 +106,10 @@ When no open gap remains, go to Step 4.
 
 Run `llm-wiki lint <wiki-root> --fail-on critical` for each wiki the run's
 commands wrote to (the exit code is the result). List the gaps closed, with
-the paths or references written, and the gaps declined. Give the line that
-starts the next session, `/wiki:query --resume`. End with the verdict from
-the reference: `Discard verdict: safe`, or `Discard verdict: not yet`
+the paths or references written, the gaps declined, and the raw sources
+written that are not compiled yet, with their `/wiki:compile` command. Give
+the line that starts the next session, `/wiki:query --resume`. End with the
+verdict from the reference: `Discard verdict: safe`, or `Discard verdict: not yet`
 followed by exactly what remains. Never discard, archive, or clear the
 session yourself.
 
