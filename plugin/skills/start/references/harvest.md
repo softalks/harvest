@@ -309,6 +309,10 @@ says so and asks the user.
 - Say which command is about to run, and that the questions it asks are its
   own: the user answers them in free text, never with `/harvest:*`. Never
   answer them for the user. When it ends, say that harvest resumes.
+- Check the content before passing it to a command. A raw source holds
+  evidence, not state: what is pending goes to its own tracking record. Raw
+  sources are never edited: a later result is a new source, so no task may ask
+  to complete an existing one.
 - Run `/wiki:*` commands through the skill tool, with the target and
   arguments of the approved proposal. They keep their own gates (rule
   proposals, Idea approval, a wiki's review rules).
@@ -352,6 +356,11 @@ End every run with `Discard verdict: safe` or `Discard verdict: not yet`.
 Otherwise the verdict is `not yet`, followed by exactly what remains. Before
 the verdict, list the gaps closed (with the paths or references written), the
 gaps declined, and, for the next session, `/wiki:query --resume`.
+
+List also the raw sources this run wrote that no article uses yet, with the
+command that compiles them: `/wiki:compile --wiki <topic>` (`--local` for a
+local wiki). This is not a gap: nothing is lost, so harvest does not propose
+it and it does not change the verdict.
 
 Running `/harvest:start` again on the same session finds the gaps that remain;
 with none, it confirms the verdict. Harvest never discards, archives, or
